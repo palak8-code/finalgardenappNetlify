@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, Users, Leaf, Droplets, ArrowLeft, LogOut, LayoutDashboard, Database } from 'lucide-react';
+import { Shield, Users, Leaf, Droplets, ArrowLeft, LogOut, LayoutDashboard, Database, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,6 +9,7 @@ import { AdminPlantTypes } from '@/components/admin/AdminPlantTypes';
 import { AdminActivityTypes } from '@/components/admin/AdminActivityTypes';
 import { AdminDashboard } from '@/components/admin/AdminDashboard';
 import { AdminDatabaseViewer } from '@/components/admin/AdminDatabaseViewer';
+import { AdminAuditLogs } from '@/components/admin/AdminAuditLogs';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -83,7 +84,7 @@ const Admin = () => {
 
       <main className="container max-w-4xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -99,6 +100,10 @@ const Admin = () => {
             <TabsTrigger value="activity-types" className="flex items-center gap-2">
               <Droplets className="h-4 w-4" />
               <span className="hidden sm:inline">Activities</span>
+            </TabsTrigger>
+            <TabsTrigger value="audit-logs" className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              <span className="hidden sm:inline">Audit</span>
             </TabsTrigger>
             <TabsTrigger value="database" className="flex items-center gap-2">
               <Database className="h-4 w-4" />
@@ -120,6 +125,10 @@ const Admin = () => {
 
           <TabsContent value="activity-types">
             <AdminActivityTypes />
+          </TabsContent>
+
+          <TabsContent value="audit-logs">
+            <AdminAuditLogs />
           </TabsContent>
 
           <TabsContent value="database">
