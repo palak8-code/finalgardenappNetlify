@@ -65,44 +65,6 @@ export type Database = {
           },
         ]
       }
-      activity_logs: {
-        Row: {
-          activity_id: string
-          created_at: string
-          id: string
-          notes: string | null
-          status: Database["public"]["Enums"]["activity_status"]
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          activity_id: string
-          created_at?: string
-          id?: string
-          notes?: string | null
-          status?: Database["public"]["Enums"]["activity_status"]
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          activity_id?: string
-          created_at?: string
-          id?: string
-          notes?: string | null
-          status?: Database["public"]["Enums"]["activity_status"]
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "activity_logs_activity_id_fkey"
-            columns: ["activity_id"]
-            isOneToOne: false
-            referencedRelation: "activities"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       activity_types: {
         Row: {
           color: string
@@ -319,7 +281,6 @@ export type Database = {
       }
     }
     Enums: {
-      activity_status: "scheduled" | "completed" | "pending"
       app_role: "admin" | "user"
     }
     CompositeTypes: {
@@ -448,7 +409,6 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      activity_status: ["scheduled", "completed", "pending"],
       app_role: ["admin", "user"],
     },
   },

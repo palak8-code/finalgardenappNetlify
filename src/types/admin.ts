@@ -78,15 +78,3 @@ export interface CreateAuditLogInput {
   details?: Record<string, unknown>;
 }
 
-// Activity Log
-export type ActivityStatus = 'scheduled' | 'completed' | 'pending';
-
-export interface ActivityLog {
-  id: string;
-  user_id: string;
-  activity_id: string;
-  status: ActivityStatus;
-  notes: string | null;
-  created_at: string;
-  updated_at: string;
-}
