@@ -17,156 +17,214 @@ A comprehensive plant care tracking application built with React, TypeScript, an
 
 ```
 src/
-├── components/
-│   ├── admin/                    # Admin panel components
-│   │   ├── AdminDashboard.tsx    # Stats overview
-│   │   ├── AdminUsers.tsx        # User management
-│   │   ├── AdminPlantTypes.tsx   # Plant type CRUD
-│   │   ├── AdminActivityTypes.tsx # Activity type CRUD
-│   │   └── AdminDatabaseViewer.tsx # Raw database viewer
-│   ├── auth/                     # Authentication components
-│   │   ├── GoogleSignInButton.tsx # Google OAuth button
-│   │   ├── EmailPasswordForm.tsx  # Email/password form
-│   │   ├── AuthDivider.tsx        # Visual separator
-│   │   └── index.ts              # Barrel exports
-│   ├── garden/                   # Garden components
-│   │   ├── PlantCard.tsx
-│   │   ├── ActivityCard.tsx
-│   │   ├── CalendarView.tsx
-│   │   └── ...
-│   └── ui/                       # Shadcn UI components
-├── hooks/
-│   ├── useAuth.tsx               # Authentication state & methods
-│   ├── useAdminData.ts           # Admin data fetching hooks
-│   └── useGardenStore.ts         # Garden state management
-├── pages/
-│   ├── Index.tsx                 # Main garden view
-│   ├── Admin.tsx                 # Admin panel
-│   ├── Auth.tsx                  # Login/signup (Google + Email)
-│   └── Install.tsx               # PWA installation
-├── services/
-│   └── admin/                    # Service layer
-│       ├── statsService.ts       # Dashboard statistics
-│       ├── userService.ts        # User CRUD operations
-│       ├── plantTypeService.ts   # Plant type CRUD
-│       ├── activityTypeService.ts # Activity type CRUD
-│       └── index.ts              # Service exports
-├── types/
-│   └── admin.ts                  # Admin type definitions
-└── integrations/
-    └── supabase/
-        ├── client.ts             # Supabase client (auto-generated)
-        └── types.ts              # Database types (auto-generated)
+├── components/           # Reusable UI components organized by domain
+│   ├── admin/            # Admin panel components for management features
+│   ├── auth/             # Authentication UI (Google OAuth + Email/Password)
+│   ├── garden/           # Plant & activity management components
+│   └── ui/               # Shadcn UI component library
+├── hooks/                # Custom React hooks for state & data management
+├── integrations/         # External service connections (Supabase)
+├── lib/                  # Utility functions and static data
+├── pages/                # Route-level page components
+├── services/             # Business logic layer for API calls
+└── types/                # TypeScript type definitions
 ```
+
+---
+
+## 🔗 Key Integration Files
+
+### 🗄️ Database Connection
+| File | Description |
+|------|-------------|
+| `src/integrations/supabase/client.ts` | **AUTO-GENERATED** - Supabase client instance for all DB operations |
+| `src/integrations/supabase/types.ts` | **AUTO-GENERATED** - TypeScript types for database tables |
+| `supabase/config.toml` | **AUTO-GENERATED** - Supabase project configuration |
+
+### 🔐 Google Authentication
+| File | Description |
+|------|-------------|
+| `src/components/auth/GoogleSignInButton.tsx` | Google OAuth button with loading state and error handling |
+| `src/components/auth/EmailPasswordForm.tsx` | Email/password form with Zod validation for login/signup |
+| `src/components/auth/AuthDivider.tsx` | Visual "or" separator between auth methods |
+| `src/components/auth/index.ts` | Barrel exports for clean imports |
+| `src/pages/Auth.tsx` | Main auth page combining Google + Email auth flows |
+| `src/hooks/useAuth.tsx` | **CORE** - Auth context provider with session management, admin detection |
+
+### 📋 Audit Logging
+| File | Description |
+|------|-------------|
+| `src/components/admin/AdminAuditLogs.tsx` | Displays audit log entries with action badges and entity icons |
+| `src/services/admin/auditLogService.ts` | Service for fetching audit logs from database |
+| `src/hooks/useAdminData.ts` | Contains `useAuditLogs()` hook for fetching logs |
+
+### ⏰ Scheduling Logic
+| File | Description |
+|------|-------------|
+| `src/hooks/useGardenStore.ts` | **CORE** - Manages plant schedules, notifications, activity triggers |
+| `src/lib/gardenData.ts` | Frequency options (daily to every 15 days), type definitions |
+| `src/components/garden/CalendarView.tsx` | Monthly calendar showing scheduled activities |
+| `src/components/garden/NotificationCard.tsx` | Displays due activity notifications with snooze/done actions |
+| `src/components/garden/UpcomingActivityCard.tsx` | Shows next scheduled activities |
+| `src/components/garden/AddActivityModal.tsx` | Modal for creating scheduled activities with frequency |
 
 ---
 
 ## 🏗️ Modular Architecture
 
-### 1. Users Module (`useAuth.tsx`)
+### 1. Authentication Module
 
-Handles authentication and user state:
+**Location:** `src/hooks/useAuth.tsx` + `src/components/auth/`
 
+| File | Purpose |
+|------|---------|
+| `useAuth.tsx` | Context provider with `user`, `session`, `isAdmin`, `signIn`, `signUp`, `signOut` |
+| `GoogleSignInButton.tsx` | Initiates Supabase OAuth flow for Google sign-in |
+| `EmailPasswordForm.tsx` | Handles email/password with validation and error messages |
+| `AuthDivider.tsx` | Simple visual divider component |
+
+**Usage:**
 ```typescript
 const { user, isAdmin, signIn, signUp, signOut } = useAuth();
 ```
 
-- **Authentication**: Email/password + Google OAuth via Supabase Auth
-- **Session Management**: Automatic session persistence and refresh
-- **Admin Detection**: Checks `user_roles` table for admin privileges
-- **Protected Routes**: Components can check `isAdmin` for access control
+### 2. Garden Module
 
-### 2. Auth Components Module (`components/auth/`)
+**Location:** `src/hooks/useGardenStore.ts` + `src/components/garden/`
 
-Modular authentication UI components:
+| File | Purpose |
+|------|---------|
+| `useGardenStore.ts` | Central state: plants, activities, notifications, CRUD operations |
+| `PlantCard.tsx` | Displays individual plant with type icon and care info |
+| `ActivityCard.tsx` | Shows scheduled activity with frequency and next due date |
+| `CalendarView.tsx` | Monthly view of all scheduled activities |
+| `AddPlantModal.tsx` | Form modal for creating new plants |
+| `AddActivityModal.tsx` | Form modal for scheduling activities with frequency picker |
+| `NotificationCard.tsx` | Alert card for due activities with snooze/done/dismiss |
+| `UpcomingActivityCard.tsx` | Preview of next scheduled activities |
+| `WelcomeBanner.tsx` | Welcome message for new users |
+| `EmptyState.tsx` | Display when no plants or activities exist |
 
-| Component | Purpose |
-|-----------|---------|
-| `GoogleSignInButton` | Google OAuth sign-in with loading state |
-| `EmailPasswordForm` | Email/password form with Zod validation |
-| `AuthDivider` | Visual separator between auth methods |
-| `index.ts` | Barrel exports for clean imports |
-
-### 2. Admin Module (`components/admin/`)
-
-Modular admin components with separation of concerns:
-
-| Component | Purpose |
-|-----------|---------|
-| `AdminDashboard` | Displays stats (users, plants, activities) |
-| `AdminUsers` | Manage users, toggle admin roles, delete users |
-| `AdminPlantTypes` | CRUD for plant types with icons |
-| `AdminActivityTypes` | CRUD for activity types with colors |
-| `AdminDatabaseViewer` | Raw table viewer with pagination/filtering |
-
-**Hook Layer** (`useAdminData.ts`):
+**Usage:**
 ```typescript
-// Query hooks
-useAdminStats()
-useAdminUsers()
-useAdminPlantTypes()
-useAdminActivityTypes()
-
-// Mutation hooks
-useToggleAdminRole()
-useDeleteUser()
-useCreatePlantType()
-useUpdatePlantType()
-useDeletePlantType()
-// ... etc
+const { plants, activities, notifications, addPlant, markActivityDone } = useGardenStore();
 ```
 
-**Service Layer** (`services/admin/`):
+### 3. Admin Module
+
+**Location:** `src/services/admin/` + `src/components/admin/` + `src/hooks/useAdminData.ts`
+
+| File | Purpose |
+|------|---------|
+| `AdminDashboard.tsx` | Stats cards showing user, plant, activity counts |
+| `AdminUsers.tsx` | User list with toggle admin role and delete actions |
+| `AdminPlantTypes.tsx` | CRUD interface for plant type reference data |
+| `AdminActivityTypes.tsx` | CRUD interface for activity type reference data |
+| `AdminDatabaseViewer.tsx` | Raw table viewer with pagination and filtering |
+| `AdminAuditLogs.tsx` | Displays system audit trail |
+| `useAdminData.ts` | TanStack Query hooks for all admin data fetching |
+| `statsService.ts` | Fetches dashboard statistics counts |
+| `userService.ts` | User CRUD: getAllUsers, toggleAdminRole, deleteUser |
+| `plantTypeService.ts` | Plant type CRUD operations |
+| `activityTypeService.ts` | Activity type CRUD operations |
+| `auditLogService.ts` | Fetches audit log entries |
+
+**Service Layer Pattern:**
 ```typescript
-// Direct Supabase calls abstracted into services
+// Services handle direct Supabase calls
 statsService.getDashboardStats()
 userService.getAllUsers()
 plantTypeService.create({ name, icon })
-activityTypeService.update(id, { name, icon, color })
 ```
 
-### 3. Database Module (Lovable Cloud/Supabase)
+**Hook Layer Pattern:**
+```typescript
+// Hooks wrap services with TanStack Query
+useAdminStats()
+useAdminUsers()
+useToggleAdminRole()
+```
 
-#### Tables
+---
 
-| Table | Purpose | RLS |
-|-------|---------|-----|
-| `profiles` | User profile data (email, phone) | User sees own, admins see all |
-| `plants` | User's plants | User sees own, admins see all |
-| `activities` | Scheduled care activities | User sees own only |
-| `completed_activities` | Activity completion records | User sees own only |
-| `plant_types` | Reference data for plant categories | Everyone reads, admins write |
-| `activity_types` | Reference data for activity types | Everyone reads, admins write |
-| `user_roles` | Admin role assignments | User sees own, admins see all |
+## 📂 Complete File Reference
 
-#### Current Reference Data
+### `/src/components/`
 
-**Plant Types (9):**
-- 🪴 Indoor Plant, 🌳 Outdoor Plant, 🌵 Succulent
-- 🌿 Herb, 🌸 Flowering Plant, 🌿 Fern
-- 🌵 Cactus, 🥬 Vegetable, 🌱 Palak Added
+| Folder | Files | Description |
+|--------|-------|-------------|
+| `admin/` | 6 files | Admin panel: dashboard, users, plant types, activity types, database viewer, audit logs |
+| `auth/` | 4 files | Google OAuth button, email form, divider, barrel exports |
+| `garden/` | 9 files | Plant cards, activity cards, calendar, modals, notifications, empty states |
+| `ui/` | 40+ files | Shadcn UI components (button, card, dialog, form, etc.) |
 
-**Activity Types (5):**
-- 💧 Watering (blue)
-- 💦 Misting (cyan)
-- 🌱 Fertilizing (green)
-- ✂️ Pruning (orange)
-- 🪴 Repotting (brown)
+### `/src/hooks/`
 
-#### Current Users (3)
+| File | Description |
+|------|-------------|
+| `useAuth.tsx` | Auth context with Google + email auth, session persistence, admin detection |
+| `useGardenStore.ts` | Garden state: plants, activities, schedules, notifications, CRUD |
+| `useAdminData.ts` | TanStack Query hooks for admin panel data |
+| `useUserProfile.tsx` | User profile fetching and management |
+| `usePushNotifications.tsx` | PWA push notification handling |
+| `use-toast.ts` | Toast notification hook |
+| `use-mobile.tsx` | Mobile viewport detection |
 
-| Email | Status |
-|-------|--------|
-| palak.vasani11@gmail.com | User |
-| palak.vasani25@gmail.com | Admin |
-| genaipoc11@gmail.com | User |
+### `/src/services/admin/`
 
-#### Row-Level Security (RLS)
+| File | Description |
+|------|-------------|
+| `statsService.ts` | Dashboard stats: total users, plants, activities, completed |
+| `userService.ts` | User operations: list, toggle role, delete |
+| `plantTypeService.ts` | Plant type CRUD operations |
+| `activityTypeService.ts` | Activity type CRUD operations |
+| `auditLogService.ts` | Audit log retrieval |
+| `index.ts` | Barrel exports for all admin services |
 
-All tables have RLS enabled with policies:
-- Users can only access their own data
-- Admins have elevated access via `has_role()` function
-- Reference tables (plant_types, activity_types) are publicly readable
+### `/src/pages/`
+
+| File | Description |
+|------|-------------|
+| `Index.tsx` | Main garden dashboard with plants, activities, calendar |
+| `Auth.tsx` | Login/signup page with Google + email options |
+| `Admin.tsx` | Admin panel with tabbed navigation |
+| `Install.tsx` | PWA installation instructions |
+| `NotFound.tsx` | 404 error page |
+
+### `/src/lib/`
+
+| File | Description |
+|------|-------------|
+| `utils.ts` | Utility functions: `cn()` for class merging |
+| `gardenData.ts` | Static data: frequency options, type interfaces |
+
+### `/src/types/`
+
+| File | Description |
+|------|-------------|
+| `admin.ts` | Admin-specific TypeScript interfaces |
+
+### `/src/integrations/supabase/`
+
+| File | Description |
+|------|-------------|
+| `client.ts` | **AUTO-GENERATED** - Initialized Supabase client |
+| `types.ts` | **AUTO-GENERATED** - Database table TypeScript types |
+
+---
+
+## 🗄️ Database Schema
+
+| Table | Purpose | RLS Policy |
+|-------|---------|------------|
+| `profiles` | User profile data (email, phone, name) | Users see own, admins see all |
+| `plants` | User's plants with type reference | Users see own, admins see all |
+| `activities` | Scheduled care activities | Users see own only |
+| `completed_activities` | Activity completion history | Users see own only |
+| `plant_types` | Reference: plant categories | Public read, admin write |
+| `activity_types` | Reference: activity categories | Public read, admin write |
+| `user_roles` | Admin role assignments | Users see own, admins see all |
+| `audit_logs` | System audit trail | Admins see all, users can insert own |
 
 ---
 
@@ -181,75 +239,12 @@ All tables have RLS enabled with policies:
 
 ## 🚀 Tech Stack
 
-- **Frontend**: React 18, TypeScript, Tailwind CSS
+- **Frontend**: React 19, TypeScript, Tailwind CSS
 - **UI**: Shadcn/ui components
 - **State**: TanStack Query (React Query)
 - **Backend**: Lovable Cloud (Supabase)
 - **Auth**: Supabase Auth with Google OAuth + email/password
 - **PWA**: vite-plugin-pwa
-
----
-
-## 📊 Complete Code Folder Documentation
-
-| Folder/File | Type | Description |
-|-------------|------|-------------|
-| `src/` | Directory | Main source code directory |
-| `src/components/` | Directory | Reusable React components |
-| `src/components/admin/` | Module | Admin panel components |
-| `src/components/admin/AdminDashboard.tsx` | Component | Dashboard with statistics cards |
-| `src/components/admin/AdminUsers.tsx` | Component | User list with role management |
-| `src/components/admin/AdminPlantTypes.tsx` | Component | Plant type CRUD interface |
-| `src/components/admin/AdminActivityTypes.tsx` | Component | Activity type CRUD interface |
-| `src/components/admin/AdminDatabaseViewer.tsx` | Component | Raw table viewer with pagination |
-| `src/components/auth/` | Module | Authentication UI components |
-| `src/components/auth/GoogleSignInButton.tsx` | Component | Google OAuth button with icon |
-| `src/components/auth/EmailPasswordForm.tsx` | Component | Form with Zod validation |
-| `src/components/auth/AuthDivider.tsx` | Component | Visual "or" separator |
-| `src/components/auth/index.ts` | Export | Barrel exports for auth components |
-| `src/components/garden/` | Module | Garden/plant management components |
-| `src/components/garden/PlantCard.tsx` | Component | Individual plant display |
-| `src/components/garden/ActivityCard.tsx` | Component | Activity reminder card |
-| `src/components/garden/CalendarView.tsx` | Component | Monthly calendar view |
-| `src/components/garden/AddPlantModal.tsx` | Component | Modal for adding plants |
-| `src/components/garden/AddActivityModal.tsx` | Component | Modal for adding activities |
-| `src/components/garden/EmptyState.tsx` | Component | Empty state display |
-| `src/components/garden/NotificationCard.tsx` | Component | Notification display |
-| `src/components/ui/` | Module | Shadcn UI component library |
-| `src/hooks/` | Directory | Custom React hooks |
-| `src/hooks/useAuth.tsx` | Hook | Authentication context provider |
-| `src/hooks/useAdminData.ts` | Hook | TanStack Query hooks for admin |
-| `src/hooks/useGardenStore.ts` | Hook | Garden state with Supabase sync |
-| `src/hooks/use-toast.ts` | Hook | Toast notification hook |
-| `src/hooks/use-mobile.tsx` | Hook | Mobile detection hook |
-| `src/pages/` | Directory | Route page components |
-| `src/pages/Index.tsx` | Page | Main garden dashboard |
-| `src/pages/Auth.tsx` | Page | Login/signup with Google + email |
-| `src/pages/Admin.tsx` | Page | Admin panel with tabs |
-| `src/pages/Install.tsx` | Page | PWA installation guide |
-| `src/pages/NotFound.tsx` | Page | 404 error page |
-| `src/services/` | Directory | Business logic layer |
-| `src/services/admin/` | Module | Admin service functions |
-| `src/services/admin/statsService.ts` | Service | Dashboard statistics API |
-| `src/services/admin/userService.ts` | Service | User CRUD operations |
-| `src/services/admin/plantTypeService.ts` | Service | Plant type CRUD |
-| `src/services/admin/activityTypeService.ts` | Service | Activity type CRUD |
-| `src/services/admin/index.ts` | Export | Barrel exports for services |
-| `src/types/` | Directory | TypeScript type definitions |
-| `src/types/admin.ts` | Types | Admin-specific interfaces |
-| `src/integrations/` | Directory | External service integrations |
-| `src/integrations/supabase/` | Module | Supabase configuration |
-| `src/integrations/supabase/client.ts` | Client | Auto-generated Supabase client |
-| `src/integrations/supabase/types.ts` | Types | Auto-generated DB types |
-| `src/lib/` | Directory | Utility functions |
-| `src/lib/utils.ts` | Utility | Common helper functions (cn) |
-| `src/lib/gardenData.ts` | Utility | Garden-related utilities |
-| `public/` | Directory | Static assets |
-| `public/pwa-192x192.png` | Asset | PWA icon (small) |
-| `public/pwa-512x512.png` | Asset | PWA icon (large) |
-| `public/robots.txt` | Config | Search engine directives |
-| `supabase/` | Directory | Supabase configuration |
-| `supabase/config.toml` | Config | Project settings |
 
 ---
 
