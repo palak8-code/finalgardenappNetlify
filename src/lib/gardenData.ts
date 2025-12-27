@@ -72,9 +72,18 @@ export const frequencyOptions: FrequencyOption[] = [
   { value: 'daily', label: 'Daily', days: 1 },
   { value: 'every_2_days', label: 'Every 2 Days', days: 2 },
   { value: 'every_3_days', label: 'Every 3 Days', days: 3 },
-  { value: 'weekly', label: 'Weekly', days: 7 },
-  { value: 'biweekly', label: 'Bi-weekly', days: 14 },
-  { value: 'monthly', label: 'Monthly', days: 30 },
+  { value: 'every_4_days', label: 'Every 4 Days', days: 4 },
+  { value: 'every_5_days', label: 'Every 5 Days', days: 5 },
+  { value: 'every_6_days', label: 'Every 6 Days', days: 6 },
+  { value: 'every_7_days', label: 'Every 7 Days', days: 7 },
+  { value: 'every_8_days', label: 'Every 8 Days', days: 8 },
+  { value: 'every_9_days', label: 'Every 9 Days', days: 9 },
+  { value: 'every_10_days', label: 'Every 10 Days', days: 10 },
+  { value: 'every_11_days', label: 'Every 11 Days', days: 11 },
+  { value: 'every_12_days', label: 'Every 12 Days', days: 12 },
+  { value: 'every_13_days', label: 'Every 13 Days', days: 13 },
+  { value: 'every_14_days', label: 'Every 14 Days', days: 14 },
+  { value: 'every_15_days', label: 'Every 15 Days', days: 15 },
 ];
 
 export interface Plant {

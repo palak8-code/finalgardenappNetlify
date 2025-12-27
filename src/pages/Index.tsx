@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Leaf, Plus, Calendar, Bell, Sprout, Droplets, LogOut, Settings } from 'lucide-react';
+import { Leaf, Plus, Calendar, Bell, Sprout, Droplets, LogOut, Settings, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGardenStore } from '@/hooks/useGardenStore';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,6 +11,7 @@ import { NotificationCard } from '@/components/garden/NotificationCard';
 import { AddPlantModal } from '@/components/garden/AddPlantModal';
 import { AddActivityModal } from '@/components/garden/AddActivityModal';
 import { CalendarView } from '@/components/garden/CalendarView';
+import { UpcomingActivityCard } from '@/components/garden/UpcomingActivityCard';
 import { EmptyState } from '@/components/garden/EmptyState';
 import { WelcomeBanner } from '@/components/garden/WelcomeBanner';
 import { useToast } from '@/hooks/use-toast';
@@ -35,6 +36,7 @@ const Index = () => {
     snoozeNotification,
     markNotificationDone,
     dismissNotification,
+    markActivityDone,
   } = useGardenStore();
 
   const [showAddPlant, setShowAddPlant] = useState(false);
@@ -103,6 +105,55 @@ const Index = () => {
       description: `${notification?.plantName} has been cared for.`,
     });
   };
+
+  const handleMarkActivityDone = async (activityId: string) => {
+    const activity = activities.find(a => a.id === activityId);
+    await markActivityDone(activityId);
+    toast({
+      title: "Great job! 🎉",
+      description: `${activity?.activityName} completed for ${activity?.plantName}.`,
+    });
+  };
+
+  // Calculate upcoming activities with their next due dates
+  const getUpcomingActivities = () => {
+    const frequencyDays: Record<string, number> = {
+      daily: 1,
+      every_2_days: 2,
+      every_3_days: 3,
+      every_4_days: 4,
+      every_5_days: 5,
+      every_6_days: 6,
+      every_7_days: 7,
+      every_8_days: 8,
+      every_9_days: 9,
+      every_10_days: 10,
+      every_11_days: 11,
+      every_12_days: 12,
+      every_13_days: 13,
+      every_14_days: 14,
+      every_15_days: 15,
+      weekly: 7,
+      biweekly: 14,
+      monthly: 30,
+    };
+
+    return activities.map(activity => {
+      const activityDateTime = new Date(`${activity.start_date}T${activity.start_time}`);
+      let nextDue = new Date(activityDateTime);
+      
+      if (activity.last_triggered) {
+        const lastTriggered = new Date(activity.last_triggered);
+        const days = frequencyDays[activity.frequency] || 1;
+        nextDue = new Date(lastTriggered.getTime() + days * 24 * 60 * 60 * 1000);
+        nextDue.setHours(activityDateTime.getHours(), activityDateTime.getMinutes(), 0, 0);
+      }
+      
+      return { activity, nextDue };
+    }).sort((a, b) => a.nextDue.getTime() - b.nextDue.getTime());
+  };
+
+  const upcomingActivities = getUpcomingActivities();
 
   const handleSignOut = async () => {
     await signOut();
@@ -192,41 +243,41 @@ const Index = () => {
           </section>
         )}
 
-        {/* Quick Actions */}
+        {/* Quick Action - Add Plant */}
+        <Button
+          variant="garden"
+          size="lg"
+          className="w-full h-auto py-4 flex gap-3 items-center justify-center"
+          onClick={() => setShowAddPlant(true)}
+        >
+          <Plus className="h-6 w-6" />
+          <span>Add Plant</span>
+        </Button>
+
+        {/* Calendar and Schedule Activity Buttons */}
         <section className="grid grid-cols-2 gap-3">
           <Button
-            variant="garden"
+            variant="outline"
             size="lg"
-            className="h-auto py-4 flex-col gap-2"
-            onClick={() => setShowAddPlant(true)}
+            className="w-full"
+            onClick={() => setShowCalendar(true)}
           >
-            <Plus className="h-6 w-6" />
-            <span>Add Plant</span>
+            <Calendar className="h-5 w-5" />
+            View Calendar
           </Button>
           <Button
-            variant="water"
+            variant="outline"
             size="lg"
-            className="h-auto py-4 flex-col gap-2"
+            className="w-full"
             onClick={() => plants.length > 0 ? setShowAddActivity(true) : toast({
               title: "Add a plant first",
               description: "You need at least one plant to schedule activities.",
             })}
           >
-            <Droplets className="h-6 w-6" />
-            <span>Add Activity</span>
+            <Plus className="h-5 w-5" />
+            Schedule Activity
           </Button>
         </section>
-
-        {/* Calendar Button */}
-        <Button
-          variant="outline"
-          size="lg"
-          className="w-full"
-          onClick={() => setShowCalendar(true)}
-        >
-          <Calendar className="h-5 w-5" />
-          View Activity Calendar
-        </Button>
 
         {/* My Plants */}
         <section className="space-y-3">
@@ -259,21 +310,21 @@ const Index = () => {
           )}
         </section>
 
-        {/* Scheduled Activities */}
+        {/* Upcoming Activities */}
         <section className="space-y-3 pb-8">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-lg font-display font-semibold text-foreground">
-              <Calendar className="h-5 w-5 text-garden-water" />
-              Scheduled Activities
-              <span className="text-sm font-normal text-muted-foreground">({activities.length})</span>
+              <Clock className="h-5 w-5 text-garden-water" />
+              Upcoming Activities
+              <span className="text-sm font-normal text-muted-foreground">({upcomingActivities.length})</span>
             </h2>
           </div>
           
-          {activities.length === 0 ? (
+          {upcomingActivities.length === 0 ? (
             <div className="bg-card rounded-2xl border border-border shadow-soft">
               <EmptyState
                 icon={Calendar}
-                title="No activities scheduled"
+                title="No upcoming activities"
                 description={plants.length === 0 
                   ? "Add a plant first, then schedule care activities."
                   : "Schedule watering, misting, or fertilizing for your plants."
@@ -284,9 +335,13 @@ const Index = () => {
             </div>
           ) : (
             <div className="space-y-3">
-              {activities.map((activity, index) => (
+              {upcomingActivities.map(({ activity, nextDue }, index) => (
                 <div key={activity.id} style={{ animationDelay: `${index * 50}ms` }}>
-                  <ActivityCard activity={activity} onDelete={handleDeleteActivity} />
+                  <UpcomingActivityCard 
+                    activity={activity} 
+                    nextDue={nextDue}
+                    onMarkDone={handleMarkActivityDone} 
+                  />
                 </div>
               ))}
             </div>

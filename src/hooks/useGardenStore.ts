@@ -68,6 +68,19 @@ const frequencyDays: Record<string, number> = {
   daily: 1,
   every_2_days: 2,
   every_3_days: 3,
+  every_4_days: 4,
+  every_5_days: 5,
+  every_6_days: 6,
+  every_7_days: 7,
+  every_8_days: 8,
+  every_9_days: 9,
+  every_10_days: 10,
+  every_11_days: 11,
+  every_12_days: 12,
+  every_13_days: 13,
+  every_14_days: 14,
+  every_15_days: 15,
+  // Legacy values for backwards compatibility
   weekly: 7,
   biweekly: 14,
   monthly: 30,
@@ -474,9 +487,58 @@ export function useGardenStore() {
     }
   }, [user, fetchCompletedActivities]);
 
-  const dismissNotification = useCallback((notificationId: string) => {
+const dismissNotification = useCallback((notificationId: string) => {
     setNotifications(prev => prev.filter(n => n.id !== notificationId));
   }, []);
+
+  // Mark any activity as done (for upcoming activities, not just notifications)
+  const markActivityDone = useCallback(async (activityId: string) => {
+    if (!user) return;
+
+    if (markDoneInFlightRef.current.has(activityId)) return;
+    markDoneInFlightRef.current.add(activityId);
+
+    const nowIso = new Date().toISOString();
+
+    try {
+      // Update last_triggered on the activity
+      await supabase
+        .from('activities')
+        .update({ last_triggered: nowIso })
+        .eq('id', activityId);
+
+      // Prevent duplicate "completed" records caused by rapid double clicks
+      const sinceIso = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+      const { data: existingCompleted } = await supabase
+        .from('completed_activities')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('activity_id', activityId)
+        .gte('completed_at', sinceIso)
+        .order('completed_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!existingCompleted) {
+        await supabase
+          .from('completed_activities')
+          .insert({
+            activity_id: activityId,
+            user_id: user.id,
+          });
+      }
+
+      // Remove any notification for this activity + optimistically update activity
+      setNotifications((prev) => prev.filter((n) => n.activityId !== activityId));
+      setActivities((prev) =>
+        prev.map((a) => (a.id === activityId ? { ...a, last_triggered: nowIso } : a))
+      );
+
+      fetchCompletedActivities();
+    } finally {
+      markDoneInFlightRef.current.delete(activityId);
+    }
+  }, [user, fetchCompletedActivities]);
 
   return {
     plants,
@@ -493,6 +555,7 @@ export function useGardenStore() {
     snoozeNotification,
     markNotificationDone,
     dismissNotification,
+    markActivityDone,
     refetchPlants: fetchPlants,
     refetchActivities: fetchActivities,
   };
