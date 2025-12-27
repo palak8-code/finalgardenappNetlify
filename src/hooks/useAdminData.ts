@@ -3,7 +3,8 @@ import { statsService } from '@/services/admin/statsService';
 import { userService } from '@/services/admin/userService';
 import { plantTypeService } from '@/services/admin/plantTypeService';
 import { activityTypeService } from '@/services/admin/activityTypeService';
-import type { CreatePlantTypeInput, UpdatePlantTypeInput, CreateActivityTypeInput, UpdateActivityTypeInput } from '@/types/admin';
+import { auditLogService } from '@/services/admin/auditLogService';
+import type { CreatePlantTypeInput, UpdatePlantTypeInput, CreateActivityTypeInput, UpdateActivityTypeInput, CreateAuditLogInput } from '@/types/admin';
 
 // Stats
 export function useAdminStats() {
@@ -124,6 +125,25 @@ export function useDeleteActivityType() {
     mutationFn: activityTypeService.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'activityTypes'] });
+    },
+  });
+}
+
+// Audit Logs
+export function useAuditLogs() {
+  return useQuery({
+    queryKey: ['admin', 'auditLogs'],
+    queryFn: auditLogService.getAll,
+  });
+}
+
+export function useCreateAuditLog() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: (input: CreateAuditLogInput) => auditLogService.create(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'auditLogs'] });
     },
   });
 }

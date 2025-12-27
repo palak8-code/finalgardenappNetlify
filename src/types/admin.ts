@@ -57,3 +57,36 @@ export interface UpdateActivityTypeInput {
   icon?: string;
   color?: string;
 }
+
+// Audit Log
+export interface AuditLog {
+  id: string;
+  user_id: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  details: Record<string, unknown> | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  created_at: string;
+}
+
+export interface CreateAuditLogInput {
+  action: string;
+  entity_type: string;
+  entity_id?: string;
+  details?: Record<string, unknown>;
+}
+
+// Activity Log
+export type ActivityStatus = 'scheduled' | 'completed' | 'pending';
+
+export interface ActivityLog {
+  id: string;
+  user_id: string;
+  activity_id: string;
+  status: ActivityStatus;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
