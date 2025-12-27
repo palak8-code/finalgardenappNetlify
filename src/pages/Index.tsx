@@ -115,7 +115,7 @@ const Index = () => {
     });
   };
 
-  // Calculate upcoming activities with their next due dates
+  // Calculate upcoming activities with their next due dates (limited to next 5 days)
   const getUpcomingActivities = () => {
     const frequencyDays: Record<string, number> = {
       daily: 1,
@@ -138,6 +138,11 @@ const Index = () => {
       monthly: 30,
     };
 
+    const now = new Date();
+    const fiveDaysFromNow = new Date(now);
+    fiveDaysFromNow.setDate(fiveDaysFromNow.getDate() + 5);
+    fiveDaysFromNow.setHours(23, 59, 59, 999);
+
     return activities.map(activity => {
       const activityDateTime = new Date(`${activity.start_date}T${activity.start_time}`);
       let nextDue = new Date(activityDateTime);
@@ -150,7 +155,9 @@ const Index = () => {
       }
       
       return { activity, nextDue };
-    }).sort((a, b) => a.nextDue.getTime() - b.nextDue.getTime());
+    })
+    .filter(({ nextDue }) => nextDue <= fiveDaysFromNow) // Only show next 5 days
+    .sort((a, b) => a.nextDue.getTime() - b.nextDue.getTime());
   };
 
   const upcomingActivities = getUpcomingActivities();
@@ -340,7 +347,8 @@ const Index = () => {
                   <UpcomingActivityCard 
                     activity={activity} 
                     nextDue={nextDue}
-                    onMarkDone={handleMarkActivityDone} 
+                    onMarkDone={handleMarkActivityDone}
+                    onDelete={handleDeleteActivity}
                   />
                 </div>
               ))}

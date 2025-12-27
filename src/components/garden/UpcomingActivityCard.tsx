@@ -1,4 +1,4 @@
-import { Calendar, Clock, Repeat, CheckCircle2 } from 'lucide-react';
+import { Calendar, Clock, Repeat, CheckCircle2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Activity } from '@/hooks/useGardenStore';
 import { frequencyOptions } from '@/lib/gardenData';
@@ -7,9 +7,10 @@ interface UpcomingActivityCardProps {
   activity: Activity;
   nextDue: Date;
   onMarkDone: (activityId: string) => void;
+  onDelete: (activityId: string) => void;
 }
 
-export function UpcomingActivityCard({ activity, nextDue, onMarkDone }: UpcomingActivityCardProps) {
+export function UpcomingActivityCard({ activity, nextDue, onMarkDone, onDelete }: UpcomingActivityCardProps) {
   const frequency = frequencyOptions.find(f => f.value === activity.frequency);
   const now = new Date();
   const isOverdue = nextDue <= now;
@@ -66,15 +67,26 @@ export function UpcomingActivityCard({ activity, nextDue, onMarkDone }: Upcoming
           </div>
         </div>
         
-        <Button
-          variant="outline"
-          size="sm"
-          className="shrink-0 gap-1.5 text-primary hover:bg-primary hover:text-primary-foreground"
-          onClick={() => onMarkDone(activity.id)}
-        >
-          <CheckCircle2 className="h-4 w-4" />
-          Done
-        </Button>
+        <div className="flex flex-col gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 text-primary hover:bg-primary hover:text-primary-foreground"
+            onClick={() => onMarkDone(activity.id)}
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            Done
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 text-destructive hover:bg-destructive/10"
+            onClick={() => onDelete(activity.id)}
+          >
+            <Trash2 className="h-4 w-4" />
+            Cancel
+          </Button>
+        </div>
       </div>
     </div>
   );
