@@ -129,32 +129,32 @@ const Onboarding = () => {
 
               {/* Steps */}
               <div className="w-full max-w-sm space-y-6">
-                {[
-                  {
-                    step: "1",
-                    icon: Leaf,
-                    title: "Add Your Plants",
-                    description: "Register your green companions with their care needs",
-                    color: "from-garden-leaf to-garden-stem",
-                    delay: "0.2s",
-                  },
-                  {
-                    step: "2",
-                    icon: Calendar,
-                    title: "Schedule Activities",
-                    description: "Set watering, fertilizing, and pruning reminders",
-                    color: "from-garden-sky to-garden-leaf",
-                    delay: "0.4s",
-                  },
-                  {
-                    step: "3",
-                    icon: Bell,
-                    title: "Get Notified",
-                    description: "Receive timely alerts so you never forget",
-                    color: "from-garden-flower to-garden-sun",
-                    delay: "0.6s",
-                  },
-                ].map((item) => (
+              {[
+                {
+                  step: "1",
+                  icon: Leaf,
+                  title: "Add Your Plants",
+                  description: "Register your green companions with their care needs",
+                  color: "from-garden-leaf to-garden-stem",
+                  delay: "0.2s",
+                },
+                {
+                  step: "2",
+                  icon: Calendar,
+                  title: "Schedule Activities",
+                  description: "Set watering, fertilizing, and pruning reminders",
+                  color: "from-garden-leaf to-garden-stem",
+                  delay: "0.4s",
+                },
+                {
+                  step: "3",
+                  icon: Bell,
+                  title: "Get Notified",
+                  description: "Receive timely alerts so you never forget",
+                  color: "from-garden-leaf to-garden-stem",
+                  delay: "0.6s",
+                },
+              ].map((item) => (
                   <div
                     key={item.step}
                     className="flex items-center gap-4 p-4 bg-card/80 backdrop-blur-sm rounded-2xl border border-border/50 shadow-soft animate-fade-up hover:shadow-lifted transition-shadow"
@@ -196,19 +196,19 @@ const Onboarding = () => {
           <div className="flex gap-3 w-full max-w-xs">
             <Button
               size="lg"
-              variant="outline"
-              onClick={handleSkip}
-              className="flex-1 border-garden-leaf/30 text-garden-leaf hover:bg-garden-leaf/10"
-            >
-              Skip to Login
-            </Button>
-            <Button
-              size="lg"
               onClick={handleNext}
               className="flex-1 bg-gradient-to-r from-garden-leaf to-garden-stem hover:from-garden-stem hover:to-garden-leaf text-white shadow-glow transition-all duration-300 group"
             >
               {currentSlide === 1 ? "Get Started" : "Continue"}
               <ChevronRight className="w-5 h-5 ml-1 group-hover:translate-x-1 transition-transform" />
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={handleSkip}
+              className="flex-1 border-garden-leaf/30 text-garden-leaf hover:bg-garden-leaf/10"
+            >
+              Skip to Login
             </Button>
           </div>
         </div>
