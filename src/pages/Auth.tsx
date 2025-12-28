@@ -86,7 +86,7 @@ const Auth = () => {
           <EmailPasswordForm isLogin={isLogin} />
 
           {/* Mode Toggle Link */}
-          <div className="text-center">
+          <div className="text-center space-y-2">
             <button
               type="button"
               onClick={toggleAuthMode}
@@ -96,6 +96,15 @@ const Auth = () => {
                 ? "Don't have an account? Sign up" 
                 : 'Already have an account? Sign in'}
             </button>
+            <div>
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="text-sm text-garden-leaf hover:text-garden-stem transition-colors font-medium"
+              >
+                Learn More
+              </button>
+            </div>
           </div>
         </div>
       </div>
