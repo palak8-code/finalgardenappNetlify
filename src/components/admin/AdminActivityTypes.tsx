@@ -10,6 +10,7 @@ import {
   useDeleteActivityType 
 } from '@/hooks/useAdminData';
 import type { ActivityType } from '@/types/admin';
+import { activityTypeSchema, validateInput } from '@/lib/validation';
 
 export function AdminActivityTypes() {
   const { toast } = useToast();
@@ -30,25 +31,32 @@ export function AdminActivityTypes() {
   const deleteMutation = useDeleteActivityType();
 
   const handleAdd = async () => {
-    if (!newName.trim()) {
+    const validation = validateInput(activityTypeSchema, { 
+      name: newName, 
+      icon: newIcon,
+      color: newColor 
+    });
+    
+    if (validation.error) {
       toast({
-        title: 'Name required',
-        description: 'Please enter an activity type name.',
+        title: 'Validation Error',
+        description: validation.error,
         variant: 'destructive',
       });
       return;
     }
 
+    const validData = validation.data!;
     setActionLoading(true);
     try {
       await createMutation.mutateAsync({ 
-        name: newName.trim(), 
-        icon: newIcon, 
-        color: newColor 
+        name: validData.name, 
+        icon: validData.icon, 
+        color: validData.color 
       });
       toast({
         title: 'Activity type added',
-        description: `${newName} has been created.`,
+        description: `${validData.name} has been created.`,
       });
       setNewName('');
       setNewIcon('💧');
@@ -65,22 +73,29 @@ export function AdminActivityTypes() {
   };
 
   const handleUpdate = async (id: string) => {
-    if (!editName.trim()) {
+    const validation = validateInput(activityTypeSchema, { 
+      name: editName, 
+      icon: editIcon,
+      color: editColor 
+    });
+    
+    if (validation.error) {
       toast({
-        title: 'Name required',
-        description: 'Please enter an activity type name.',
+        title: 'Validation Error',
+        description: validation.error,
         variant: 'destructive',
       });
       return;
     }
 
+    const validData = validation.data!;
     setActionLoading(true);
     try {
       await updateMutation.mutateAsync({ 
         id, 
-        name: editName.trim(), 
-        icon: editIcon, 
-        color: editColor 
+        name: validData.name, 
+        icon: validData.icon, 
+        color: validData.color 
       });
       toast({
         title: 'Activity type updated',

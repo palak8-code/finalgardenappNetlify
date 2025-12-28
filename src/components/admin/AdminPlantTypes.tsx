@@ -10,6 +10,7 @@ import {
   useDeletePlantType 
 } from '@/hooks/useAdminData';
 import type { PlantType } from '@/types/admin';
+import { plantTypeSchema, validateInput } from '@/lib/validation';
 
 export function AdminPlantTypes() {
   const { toast } = useToast();
@@ -28,21 +29,30 @@ export function AdminPlantTypes() {
   const deleteMutation = useDeletePlantType();
 
   const handleAdd = async () => {
-    if (!newName.trim()) {
+    const validation = validateInput(plantTypeSchema, { 
+      name: newName, 
+      icon: newIcon 
+    });
+    
+    if (validation.error) {
       toast({
-        title: 'Name required',
-        description: 'Please enter a plant type name.',
+        title: 'Validation Error',
+        description: validation.error,
         variant: 'destructive',
       });
       return;
     }
 
+    const validData = validation.data!;
     setActionLoading(true);
     try {
-      await createMutation.mutateAsync({ name: newName.trim(), icon: newIcon });
+      await createMutation.mutateAsync({ 
+        name: validData.name, 
+        icon: validData.icon 
+      });
       toast({
         title: 'Plant type added',
-        description: `${newName} has been created.`,
+        description: `${validData.name} has been created.`,
       });
       setNewName('');
       setNewIcon('🌱');
@@ -58,18 +68,28 @@ export function AdminPlantTypes() {
   };
 
   const handleUpdate = async (id: string) => {
-    if (!editName.trim()) {
+    const validation = validateInput(plantTypeSchema, { 
+      name: editName, 
+      icon: editIcon 
+    });
+    
+    if (validation.error) {
       toast({
-        title: 'Name required',
-        description: 'Please enter a plant type name.',
+        title: 'Validation Error',
+        description: validation.error,
         variant: 'destructive',
       });
       return;
     }
 
+    const validData = validation.data!;
     setActionLoading(true);
     try {
-      await updateMutation.mutateAsync({ id, name: editName.trim(), icon: editIcon });
+      await updateMutation.mutateAsync({ 
+        id, 
+        name: validData.name, 
+        icon: validData.icon 
+      });
       toast({
         title: 'Plant type updated',
       });
