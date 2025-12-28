@@ -171,8 +171,6 @@ const Onboarding = () => {
                 ))}
               </div>
 
-              {/* Decorative connector line */}
-              <div className="absolute left-1/2 top-[calc(50%-60px)] -translate-x-[calc(50%-28px)] h-[200px] w-0.5 bg-gradient-to-b from-garden-leaf/30 via-garden-sky/30 to-garden-flower/30 hidden md:block" />
             </div>
           </Slide>
         </div>
@@ -194,15 +192,25 @@ const Onboarding = () => {
             ))}
           </div>
 
-          {/* CTA Button */}
-          <Button
-            size="lg"
-            onClick={handleNext}
-            className="w-full max-w-xs bg-gradient-to-r from-garden-leaf to-garden-stem hover:from-garden-stem hover:to-garden-leaf text-white shadow-glow transition-all duration-300 group"
-          >
-            {currentSlide === 1 ? "Get Started" : "Continue"}
-            <ChevronRight className="w-5 h-5 ml-1 group-hover:translate-x-1 transition-transform" />
-          </Button>
+          {/* CTA Buttons */}
+          <div className="flex gap-3 w-full max-w-xs">
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={handleSkip}
+              className="flex-1 border-garden-leaf/30 text-garden-leaf hover:bg-garden-leaf/10"
+            >
+              Skip to Login
+            </Button>
+            <Button
+              size="lg"
+              onClick={handleNext}
+              className="flex-1 bg-gradient-to-r from-garden-leaf to-garden-stem hover:from-garden-stem hover:to-garden-leaf text-white shadow-glow transition-all duration-300 group"
+            >
+              {currentSlide === 1 ? "Get Started" : "Continue"}
+              <ChevronRight className="w-5 h-5 ml-1 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </div>
         </div>
       </div>
     </div>
